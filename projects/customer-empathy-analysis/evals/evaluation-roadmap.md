@@ -1,0 +1,28 @@
+# Evaluation Roadmap
+
+## Current decision
+
+O1 judge calibration is closed. LLM Judge V1.1 is frozen at 90% human–judge agreement and accepted with documented limitations. Do not create V1.2 for the three remaining disagreements.
+
+## Completed
+
+- [x] O1 human evaluation
+- [x] LLM Judge V1.0 blind evaluation
+- [x] LLM Judge V1.1 prompt refinement and blind evaluation
+- [x] Human review of V1.1 disagreements
+- [x] O1-023 human label updated to `PASS`
+- [x] Judge alignment measured: 90% agreement, 87.5% TPR, 92.9% TNR
+- [x] V1.1 accepted with limitations and frozen
+- [x] Remaining disagreements documented: O1-004, O1-006, O1-019
+
+## Next
+
+- [ ] Perform trace analysis and failure classification
+- [ ] Perform trajectory evaluation
+- [ ] Perform governance evaluation
+- [ ] Perform experience evaluation
+- [ ] Use findings to inform V2 implementation
+
+## Recalibration trigger
+
+Reopen judge calibration only if future evaluations reveal a material quality problem. Do not tune solely to eliminate the three accepted disagreements.
