@@ -36,7 +36,7 @@
 | ID | Pass criterion | Evaluation |
 |---|---|---|
 | X1 | Feedback analysis and aggregated insights are understandable, clearly presented, and supported by visible evidence. | LLM judge + human |
-| X2 | *Not yet defined.* | LLM judge + human |
+| X2 | Invalid input and analysis failures do not create records, and the user receives a safe, understandable next step. | Python + human UI review |
 
 ## 5. Scoring Rules
 
@@ -75,12 +75,20 @@ Detailed test inputs and expected outputs will be defined separately.
 
 ## 8. Next Steps
 
-1. Save this rubric as `evals/eval-rubric-v1.md`.
-2. Prepare representative user inputs and expected outcomes.
-3. Generate execution traces.
-4. Evaluate traces against the rubric.
-5. Identify failure patterns and refine the rubric based on observed behavior.
+1. Calibrate O2, G1, and X1 against independent human labels.
+2. Preserve deterministic O3, trajectory, governance, and recovery tests as release checks.
+3. Run the frozen evaluator suite before and after V2 implementation.
+4. Add new production failures to the dataset without changing frozen baselines.
 
-**Total: 10 defined criteria + 1 pending — 3 Outcome, 3 Trajectory, 3 Governance, 1 Experience defined.**
+## 9. Evaluator Status
 
-**Rubric V1 status:** Governance simplified; X2 remains to be defined or removed before final sign-off.
+| Evaluator type | Status |
+|---|---|
+| O1 semantic judge | Implemented, calibrated, and frozen |
+| O2, G1, X1 semantic judges | Implemented; human calibration required |
+| O3 deterministic evaluator | Implemented |
+| T1–T3, G2–G3, X2 | Covered by deterministic tests and trace/capability inspection |
+
+See `evaluator-coverage.md` for criterion-level evidence and capability boundaries.
+
+**Total: 11 defined criteria — 3 Outcome, 3 Trajectory, 3 Governance, and 2 Experience.**

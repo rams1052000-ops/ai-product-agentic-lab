@@ -37,14 +37,16 @@ between implemented MVP behavior and proposed V2 capabilities.
 | [Shared Judge Runner](evals/llm_judge.py) | Provides one reusable local LLM-judge execution contract |
 | [O1 Evaluator](evals/o1_evaluator.py) | Judges meaningful theme extraction using focused PASS/FAIL criteria |
 | [Failure Analysis](evals/failure%20analysi.md) | Records the trace failures that motivated the first evaluator |
+| [Evaluator Coverage](evals/evaluator-coverage.md) | Maps every rubric criterion to its evaluator and calibration status |
 
 ## Evaluation status
 
-- O1 meaningful-theme evaluator implemented.
-- Cases 003 and 009 match their human-expected verdicts.
-- Thirty targeted O1 inputs are ready for application generation and human review.
-- Judge alignment over 20–40 human-labeled outputs is the next milestone.
-- O2, O3, Trajectory, Governance, and Experience evaluators are not yet built.
+- O1 meaningful-theme Judge V1.1 is frozen at 90% human agreement.
+- The 30-case O1 trace analysis is complete: 16 human passes and 14 failures.
+- O2 classification, G1 grounding, and X1 usefulness judges are implemented and await independent human calibration.
+- O3 priority and aggregate calculations use a deterministic evaluator.
+- Trajectory, data-integrity, bounded-action, and recovery criteria use deterministic tests and trace/capability inspection.
+- T2 aggregated insights is `N/A` for the current MVP because recommendations are not implemented.
 
 ## Setup
 
