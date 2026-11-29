@@ -1,6 +1,6 @@
 # Customer Empathy Analysis AI — PRD V2
 
-**Version:** 2.0  
+**Version:** 2.1
 **Status:** Draft for approval  
 **Date:** November 22, 2026  
 **Existing product:** Customer Feedback Analyzer  
@@ -55,7 +55,6 @@ V2 uses local LLM inference and deterministic application functions.
 | `calculate_priority()` | Calculates weighted priority from approved scoring rules | Yes — reproducible |
 | `generate_insights()` | Uses Qwen to interpret aggregated patterns and supporting evidence | Yes — generated output can be discarded |
 | `generate_recommendations()` | Proposes evidence-backed investigations and improvements | Yes — advisory |
-| `review_suggestion()` | Records PM acceptance or rejection of a suggestion | No dedicated undo workflow in V2 |
 
 **Implementation note:** These names describe the proposed V2 capability boundaries, not necessarily existing function names or currently implemented tools.
 
@@ -70,11 +69,11 @@ The system must explicitly separate autonomous analysis from human decisions.
 | Extract themes, sentiment, urgency, impact, and severity | Acts automatically | Analytical interpretation |
 | Generate individual summaries | Acts automatically | Low-risk advisory output |
 | Map equivalent themes to approved categories | Acts automatically when sufficiently supported | Existing taxonomy |
-| Propose new categories or structural merges | Requires PM approval | Changes classification structure |
+| Propose new categories or structural merges | Requires external PM approval | The application does not apply unapproved taxonomy changes |
 | Calculate frequency and priority | Acts automatically through Python | Deterministic business logic |
-| Flag critical P1 candidates | Acts automatically; PM reviews candidate | Early warning without autonomous approval |
+| Flag critical P1 candidates | Acts automatically as an advisory flag | Early warning without autonomous approval or stored decision |
 | Generate insights and recommendations | Acts automatically | Advisory output |
-| Accept or reject recommendations and priority decisions | PM action | Product decision authority |
+| Make product or priority decisions | Outside the application | V2 does not store decision status, notes, or approval history |
 | Implement product changes | Not permitted | Outside V2 scope |
 
 ### Failure and Uncertainty Handling
@@ -85,8 +84,12 @@ The system must explicitly separate autonomous analysis from human decisions.
 - Ambiguous category mappings must be flagged for review.
 - Tool failures must stop the affected operation and return an understandable error.
 - Previously saved feedback must remain available after failures.
-- If PM approval is required and not provided, the suggestion remains pending.
-- The system must not silently approve or execute pending decisions.
+- If approval is required for a taxonomy change and is not provided, the proposed change is not applied.
+- The application must not silently approve, execute, or record product decisions.
+
+### Recommendation boundary
+
+V2 displays evidence-backed insights, creative solution options, and recommended next validation steps. Recommendations are advisory. The application does not store PM acceptance, rejection, prioritization, notes, or approval history; Product Managers make those decisions outside the application.
 
 ## 6. Happy Paths / Golden Dataset
 
@@ -165,6 +168,7 @@ V2 will not:
 - Automatically create Jira tickets.
 - Implement recommended product changes.
 - Automatically close customer support feedback loops.
+- Store Product Manager acceptance, rejection, prioritization, notes, or approval history for recommendations or priority candidates.
 - Provide enterprise authentication or multi-user collaboration.
 - Maintain a formal PM approval audit trail.
 - Retroactively reclassify historical themes following taxonomy changes.
