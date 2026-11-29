@@ -1,16 +1,16 @@
 # O1 Judge Calibration Log
 
-## Current status
+## V1 acceptance decision
 
-The human baseline is complete: 30 O1 cases with 16 `PASS` and 14 `FAIL` labels. O1-023 is `FAIL`: `Keyboard Shortcuts` is too narrow; the accepted theme must express the broader reusable interaction capability.
+The frozen O1 baseline contains 30 human labels: 16 `PASS` and 14 `FAIL`. O1-023 is `FAIL`: `Keyboard Shortcuts` is too narrow; the accepted theme must express a broader reusable interaction capability.
 
-O1 now evaluates the complete Qwen semantic analysis: theme, sentiment, urgency, and summary. Priority remains outside O1 because Python deterministically maps urgency to priority.
+O1 evaluates theme, sentiment, urgency, and summary together. Priority remains outside O1 because Python deterministically maps urgency to priority.
 
-## Calibration status
+The V1 owner accepted the combined O1 evaluator without an additional blind calibration run. This is a deliberate scope decision, not a measured calibration result. No agreement, TPR, TNR, or judge-acceptance percentage is claimed for the combined O1 evaluator.
 
-The previous V1.1 judge was calibrated only for theme extraction. Its historic theme-only result was 86.7% agreement (26/30), with four disagreements: O1-004, O1-006, O1-019, and O1-023.
+## Historical record
 
-That judge is superseded by the combined O1 evaluator. No agreement, TPR, TNR, or acceptance result is claimed for the combined O1 evaluator until it is run blind against this frozen 30-label baseline and compared with the human labels.
+The earlier V1.1 theme-only judge produced 86.7% agreement (26/30) against the prior review state, with disagreements on O1-004, O1-006, O1-019, and O1-023. It is retained only as historical context; it does not calibrate the broader combined O1 evaluator.
 
 ## Preserved source artifacts
 
@@ -22,9 +22,6 @@ The repository preserves the original V1 generation artifacts unchanged:
 
 At finalization time, the local repository did not contain separate V1.0 or V1.1 judge prompt files or raw per-case judge-result files. They were not recreated from memory or aggregate metrics.
 
-## Next calibration step
+## Revisit trigger
 
-1. Run the combined O1 evaluator blind on the 30 frozen V1 outputs.
-2. Compare its PASS/FAIL verdicts with the imported human labels.
-3. Review disagreements and record agreement, TPR, TNR, and an explicit acceptance decision.
-4. Do not create another judge version unless the evidence warrants it.
+Run formal O1 calibration if the evaluator becomes a release gate, automated scoring is used to make a decision without human review, or future V2 results need a measured judge-quality comparison.

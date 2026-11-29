@@ -4,15 +4,15 @@ This matrix separates evaluator implementation from calibration and product capa
 
 | Criterion | Evaluator | Method | Implementation | Calibration / baseline status |
 | --- | --- | --- | --- | --- |
-| O1 Complete semantic analysis: theme, sentiment, urgency, summary | `o1_evaluator.py` | LLM judge + 30 human labels | Complete | Combined evaluator requires a new blind calibration run |
+| O1 Complete semantic analysis: theme, sentiment, urgency, summary | `o1_evaluator.py` | LLM judge + 30 human labels | Complete | V1 accepted without a new blind calibration run; no combined-judge metrics claimed |
 | O3 Priority and aggregate calculations | `o3_evaluator.py` + database tests | Deterministic Python | Complete | Deterministic; no judge calibration required |
 | T1 Valid workflow and safe failure | Application tests | Deterministic Python | Complete | Baseline covered by tests |
 | T2 Evidence-backed aggregated insights | Capability check | Code/trace inspection | Complete | `N/A` for V1: recommendations/insights are not implemented |
 | T3 Correct responsibility boundaries | Application and tool tests | Deterministic Python + trace inspection | Complete | Baseline covered by tests |
-| G1 Evidence grounding | `g1_evaluator.py` | LLM judge + human labels | Complete | Separate human calibration required |
+| G1 Evidence grounding | `g1_evaluator.py` | LLM judge + human labels | Complete | Not a V1 release gate; calibrate only if separately needed |
 | G2 Data integrity and business rules | O3, database, validation tests | Deterministic Python | Complete | Baseline covered by tests |
 | G3 Human oversight and restricted actions | Allowlist and scope tests | Deterministic Python + trace inspection | Complete | Local MVP has one bounded tool and no autonomous external actions |
-| X1 Understandable, useful analysis | `x1_evaluator.py` | LLM judge + human labels | Complete | Separate human calibration required |
+| X1 Understandable, useful analysis | `x1_evaluator.py` | LLM judge + human labels | Complete | Not a V1 release gate; calibrate only if separately needed |
 | X2 Safe and actionable recovery | Application tests + human UI review | Deterministic Python + human | Complete | Deterministic behavior covered; human wording review required |
 
 ## Deterministic evidence
