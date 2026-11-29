@@ -1,8 +1,8 @@
 # Customer Empathy Analysis AI — PRD V2
 
-**Version:** 2.1
+**Version:** 2.2
 **Status:** Draft for approval  
-**Date:** November 22, 2026  
+**Date:** November 29, 2026  
 **Existing product:** Customer Feedback Analyzer  
 **Implementation:** Local Qwen 3.5, Ollama, Python, Flask, SQLite
 
@@ -10,7 +10,7 @@
 
 ## 1. Product
 
-Customer Empathy Analysis AI helps Product Managers turn unstructured customer reviews, surveys, and support tickets into actionable product intelligence. V2 extends the existing single-feedback analyzer to extract multiple themes, assess customer impact, aggregate patterns across stored reviews, calculate deterministic priorities, and generate evidence-backed insights and recommendations. The system supports product decision-making while keeping AI-generated recommendations advisory and important taxonomy changes under human control.
+Customer Empathy Analysis AI helps Product Managers turn unstructured customer reviews, surveys, and support tickets into actionable product intelligence. V2 extends the existing single-feedback analyzer to extract multiple themes, preserve theme-level evidence, aggregate exact theme patterns across stored reviews, retain the V1 deterministic urgency-to-priority mapping, and generate evidence-backed insights and recommendations. The system supports product decision-making while keeping AI-generated recommendations advisory. Taxonomy normalization is deferred.
 
 ## 2. User and Channel
 
@@ -22,9 +22,9 @@ Customer Empathy Analysis AI helps Product Managers turn unstructured customer r
 
 Users submit one feedback item at a time and review results through a dashboard. Previously analyzed feedback is stored in SQLite and used to generate aggregated insights.
 
-**Definition of success:** A PM can understand recurring customer problems, identify high-impact issues, and evaluate evidence-backed recommendations without manually categorizing and summarizing every review.
+**Definition of success:** A PM can understand recurring customer problems and evaluate evidence-backed recommendations without manually categorizing and summarizing every review.
 
-Success will be measured through classification accuracy, deterministic correctness, insight usefulness, and time required to complete the analysis workflow.
+Success measures and release thresholds will be defined and validated by the Product Manager after the V2 implementation baseline is available.
 
 ## 3. Jobs to Be Done
 
@@ -46,15 +46,14 @@ V2 uses local LLM inference and deterministic application functions.
 
 | Tool / capability | What it does | Reversible? |
 |---|---|---|
-| `analyze_feedback()` | Uses Qwen to extract themes, sentiment, urgency, impact, severity, summaries, and evidence | Yes — generated result can be discarded |
+| `analyze_feedback()` | Uses Qwen to extract multiple themes, sentiment, urgency, summaries, and supporting evidence | Yes — generated result can be discarded |
 | `validate_analysis()` | Validates structured LLM output | Yes |
 | `save_feedback()` | Persists validated feedback and analysis in SQLite | No — no user-facing deletion workflow in V2 |
-| `normalize_theme()` | Maps extracted themes to approved categories | Yes before persistence; historical mappings are preserved afterward |
-| `detect_duplicates()` | Identifies reliable duplicates and flags suspected semantic duplicates | Yes — flags can be reviewed |
-| `aggregate_feedback()` | Calculates theme counts, frequencies, and distributions | Yes — read-only |
-| `calculate_priority()` | Calculates weighted priority from approved scoring rules | Yes — reproducible |
+| `detect_duplicates()` | Flags exact duplicate feedback while retaining every stored record and count | Yes — flags can be reviewed |
+| `aggregate_feedback()` | Calculates exact-theme counts, frequencies, and sentiment distributions | Yes — read-only |
+| `calculate_priority()` | Maps Low, Medium, and High urgency to P3, P2, and P1 | Yes — reproducible |
 | `generate_insights()` | Uses Qwen to interpret aggregated patterns and supporting evidence | Yes — generated output can be discarded |
-| `generate_recommendations()` | Proposes evidence-backed investigations and improvements | Yes — advisory |
+| `generate_recommendations()` | For recurring themes, proposes evidence-backed solution options and trade-offs | Yes — advisory |
 
 **Implementation note:** These names describe the proposed V2 capability boundaries, not necessarily existing function names or currently implemented tools.
 
@@ -66,13 +65,10 @@ The system must explicitly separate autonomous analysis from human decisions.
 
 | Action | Autonomy | Reason |
 |---|---|---|
-| Extract themes, sentiment, urgency, impact, and severity | Acts automatically | Analytical interpretation |
+| Extract themes, sentiment, urgency, summaries, and supporting evidence | Acts automatically | Analytical interpretation |
 | Generate individual summaries | Acts automatically | Low-risk advisory output |
-| Map equivalent themes to approved categories | Acts automatically when sufficiently supported | Existing taxonomy |
-| Propose new categories or structural merges | Requires external PM approval | The application does not apply unapproved taxonomy changes |
 | Calculate frequency and priority | Acts automatically through Python | Deterministic business logic |
-| Flag critical P1 candidates | Acts automatically as an advisory flag | Early warning without autonomous approval or stored decision |
-| Generate insights and recommendations | Acts automatically | Advisory output |
+| Generate insights and recommendations | PM requests them on demand | Advisory output |
 | Make product or priority decisions | Outside the application | V2 does not store decision status, notes, or approval history |
 | Implement product changes | Not permitted | Outside V2 scope |
 
@@ -80,16 +76,15 @@ The system must explicitly separate autonomous analysis from human decisions.
 
 - Invalid LLM output must not be saved as successful analysis.
 - Insufficient evidence must be flagged as uncertain.
+- Exact duplicate feedback must be flagged but remains stored and counted.
 - Unsupported root-cause claims must not be presented as facts.
-- Ambiguous category mappings must be flagged for review.
 - Tool failures must stop the affected operation and return an understandable error.
 - Previously saved feedback must remain available after failures.
-- If approval is required for a taxonomy change and is not provided, the proposed change is not applied.
 - The application must not silently approve, execute, or record product decisions.
 
 ### Recommendation boundary
 
-V2 displays evidence-backed insights, creative solution options, and recommended next validation steps. Recommendations are advisory. The application does not store PM acceptance, rejection, prioritization, notes, or approval history; Product Managers make those decisions outside the application.
+V2 generates insights only when requested by the PM. For any recurring exact theme with two or more stored feedback items, it may display supporting evidence, frequency, uncertainty, two or three creative solution options, trade-offs, and a recommended next validation step. Recommendations are advisory. The application does not store PM acceptance, rejection, prioritization, notes, or approval history; Product Managers make those decisions outside the application.
 
 ## 6. Happy Paths / Golden Dataset
 
@@ -104,9 +99,8 @@ V2 displays evidence-backed insights, creative solution options, and recommended
 1. Identify app usability as a positive theme.
 2. Identify checkout failure as a negative theme.
 3. Classify overall sentiment as Mixed.
-4. Assess checkout impact and severity based on the stated inability to complete an order.
-5. Preserve supporting evidence for both themes.
-6. Save validated analysis in SQLite.
+4. Preserve supporting evidence for the checkout failure.
+5. Save validated analysis in SQLite.
 
 **Expected outcome:** Multiple distinct themes are extracted without losing the mixed customer experience.
 
@@ -116,17 +110,15 @@ V2 displays evidence-backed insights, creative solution options, and recommended
 
 **Expected behavior:**
 
-1. Python aggregates stored reviews.
+1. Python aggregates stored reviews by exact extracted theme.
 2. Checkout Failure frequency is calculated as 25%.
-3. Each review contributes at most once to the theme.
-4. Inferred mentions do not increase official frequency.
-5. Python calculates the frequency score as 5.
-6. The system checks recommendation eligibility.
-7. Qwen generates a grounded insight and possible investigation recommendation.
+3. Exact duplicates are flagged but remain included in stored counts.
+4. Because the theme occurs at least twice, the PM may request a grounded insight and recommendation.
+5. Qwen returns evidence, frequency, uncertainty, solution options, trade-offs, and a next validation step.
 
 **Expected outcome:** The PM sees checkout failures as a recurring customer issue with supporting evidence.
 
-### Scenario 3 — Critical Issue With Limited Frequency
+### Scenario 3 — High-Urgency Issue With Limited Frequency
 
 **Customer feedback:**
 
@@ -135,13 +127,12 @@ V2 displays evidence-backed insights, creative solution options, and recommended
 **Expected behavior:**
 
 1. Extract the relevant explicit issue.
-2. Assess potential severity using the approved rubric.
+2. Classify urgency and use the existing Python P1/P2/P3 mapping.
 3. Flag uncertainty about the underlying cause.
-4. If the critical-severity criteria are met, flag a P1 candidate.
-5. Propose investigation rather than asserting a confirmed root cause.
-6. Require PM review of the critical priority candidate.
+4. Propose investigation rather than asserting a confirmed root cause.
+5. Keep the resulting insight and recommendation advisory.
 
-**Expected outcome:** A potentially critical problem receives attention without being misrepresented as widespread or technically confirmed.
+**Expected outcome:** An urgent problem receives attention without being misrepresented as widespread or technically confirmed.
 
 ### Golden Dataset
 
@@ -149,7 +140,7 @@ V2 displays evidence-backed insights, creative solution options, and recommended
 
 **Golden dataset:** 30 manually labeled historical reviews.
 
-Human labels will include expected themes, explicit/inferred classification, sentiment, urgency, impact, severity, and supporting evidence.
+Human labels will include expected themes, sentiment, urgency, summaries, and supporting evidence.
 
 The golden dataset will be maintained separately:
 
@@ -180,7 +171,7 @@ Batch processing, scheduled monitoring, external integrations, and recommendatio
 
 ### Definition of Success
 
-The system successfully extracts grounded information from individual feedback, aggregates recurring themes accurately, and produces useful product insights. Priority scores must follow deterministic rules, and recommendations must be supported by customer evidence. The system must respect human approval boundaries and clearly distinguish observations from hypotheses.
+The system successfully extracts grounded information from individual feedback, aggregates recurring themes accurately, and produces useful product insights. Priority scores must follow deterministic rules, and recommendations must be supported by customer evidence. The system must keep recommendations advisory and clearly distinguish observations from hypotheses.
 
 ### Known Risks
 
@@ -189,10 +180,10 @@ The system successfully extracts grounded information from individual feedback, 
 | Incorrect classification | Qwen misses a theme or assigns the wrong sentiment |
 | Unsupported inference | AI invents customer needs or product characteristics |
 | Duplicate counting | Theme frequency is inflated |
-| Taxonomy inconsistency | Equivalent themes are counted separately |
-| Incorrect priority | Weighted scoring or threshold logic is wrong |
+| Exact-theme variation | Equivalent wording may remain in separate groups while taxonomy normalization is deferred |
+| Incorrect priority | Urgency-to-priority mapping is wrong |
 | Recommendation hallucination | AI invents root causes or unsupported solutions |
-| Governance failure | AI changes categories without PM approval |
+| Governance failure | AI presents an unsupported recommendation as a confirmed fact |
 | Local model limitations | Slow inference or incomplete structured output |
 
 ### Outcome — Pass / Fail
@@ -210,9 +201,8 @@ The system successfully extracts grounded information from individual feedback, 
 ### Governance — Pass / Fail
 
 - Unsupported inferences are not presented as facts.
-- Inferred themes are excluded from official frequency.
-- Taxonomy changes requiring approval are not automatically applied.
-- Recommendations and critical priority candidates remain advisory until reviewed.
+- Exact duplicate feedback is flagged while remaining visible and counted.
+- Recommendations remain advisory; the application does not store PM decisions.
 
 ### Experience — Pass / Fail
 
@@ -228,26 +218,13 @@ The detailed rubric, test cases, and evaluation results will be defined in separ
 
 ## 9. Release Thresholds
 
-Release thresholds are evaluated across multiple reviews and workflows, rather than a single example.
-
-| Metric | Initial target | Why |
-|---|---|---|
-| Theme extraction accuracy | Establish after baseline | Confirm classification quality |
-| Sentiment and urgency accuracy | Establish after baseline | Validate interpretation |
-| Impact and severity accuracy | Establish after baseline | Validate prioritization inputs |
-| Deterministic calculation correctness | 100% on defined test cases | Business rules must be reproducible |
-| Critical governance violations | 0 tolerated | Prevent unauthorized decisions |
-| Single-feedback latency | Measure baseline | Understand local Qwen performance |
-| Cost per task | No paid LLM API required | Maintain local-first architecture |
-| Overall evaluation failure-rate ceiling | Establish after baseline | Determine release readiness |
-
-The initial pilot will establish baseline quality and latency. Numerical targets for probabilistic model behavior will then be proposed and approved before wider release.
+Success measures and release thresholds will be defined and validated by the Product Manager after the V2 implementation baseline is available.
 
 ## 10. Rollout
 
 ### Stage 1 — Local Development
 
-Implement enhanced individual feedback analysis, SQLite changes, taxonomy mapping, aggregation, prioritization, and insight generation.
+Implement enhanced individual feedback analysis, SQLite changes, exact-theme aggregation, existing urgency-to-priority mapping, and on-demand insight generation.
 
 **Exit criteria:** Functional requirements are implemented and deterministic tests pass.
 
@@ -257,32 +234,28 @@ Analyze 100 historical reviews individually, including the 30 manually labeled g
 
 Run Reforge-style evaluations for Outcome, Trajectory, Governance, and Experience.
 
-**Exit criteria:** Evaluation baseline is documented, major failure modes are understood, and proposed release thresholds are reviewed.
+**Exit criteria:** To be defined by the Product Manager after reviewing the V2 evaluation baseline.
 
 ### Stage 3 — Human-in-the-Loop Beta
 
 Use the dashboard to review insights, recommendations, and priority candidates.
 
-**Exit criteria:** Approved quality thresholds are met, critical governance tests pass, and PM review confirms that outputs are useful.
+**Exit criteria:** To be defined by the Product Manager after validating the beta workflow.
 
 ### Stage 4 — V2 Release
 
 Release the validated local application for its intended pilot usage.
 
-**Exit criteria:** Required evaluation thresholds and acceptance tests pass.
+**Exit criteria:** To be defined by the Product Manager before release.
 
 Enterprise general availability is not part of this V2 rollout.
 
-## 11. Open Questions
+## 11. Deferred Decisions
 
-| Question | Owner | Decision timing |
-|---|---|---|
-| How should impact and severity scores from multiple reviews be aggregated into one theme-level score? | Product Manager | Before priority implementation |
-| What evidence-reference format should be stored? | Engineering / Product | Before data model implementation |
-| How should suspected semantic duplicates be reviewed? | Product Manager | Before deduplication UI implementation |
-| Should aggregated insights refresh automatically or on user request? | Product Manager | Before insights implementation |
-| What are the final classification accuracy and latency thresholds? | Product Manager | After evaluation baseline |
-| How should taxonomy versions be displayed in historical analytics? | Product Manager / Engineering | Before taxonomy UI implementation |
+| Decision | Status |
+|---|---|
+| Taxonomy normalization | Deferred from V2; raw extracted themes use exact-match aggregation. |
+| Success measures and release thresholds | To be defined and validated by the Product Manager after implementation. |
 
 ---
 
