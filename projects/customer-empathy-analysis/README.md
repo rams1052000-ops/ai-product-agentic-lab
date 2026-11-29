@@ -35,15 +35,15 @@ between implemented MVP behavior and proposed V2 capabilities.
 | [Evaluation Rubric V1](evals/eval-rubric-v1.md) | Defines Outcome, Trajectory, Governance, and Experience criteria |
 | [O1 User Input Grid](evals/o1-user-input-grid.md) | Provides 30 targeted theme-extraction inputs for human labeling |
 | [Shared Judge Runner](evals/llm_judge.py) | Provides one reusable local LLM-judge execution contract |
-| [O1 Evaluator](evals/o1_evaluator.py) | Judges meaningful theme extraction using focused PASS/FAIL criteria |
+| [O1 Evaluator](evals/o1_evaluator.py) | Judges the complete semantic analysis: theme, sentiment, urgency, and summary |
 | [Failure Analysis](evals/failure%20analysi.md) | Records the trace failures that motivated the first evaluator |
 | [Evaluator Coverage](evals/evaluator-coverage.md) | Maps every rubric criterion to its evaluator and calibration status |
 
 ## Evaluation status
 
-- O1 meaningful-theme Judge V1.1 is frozen at 90% human agreement.
-- The 30-case O1 trace analysis is complete: 16 human passes and 14 failures.
-- O2 classification, G1 grounding, and X1 usefulness judges are implemented and await independent human calibration.
+- The frozen O1 human baseline has 30 labels: 16 passes and 14 failures.
+- O1 evaluates theme, sentiment, urgency, and summary together; its combined judge needs a blind calibration run.
+- G1 grounding and X1 usefulness judges are implemented and await separate calibration.
 - O3 priority and aggregate calculations use a deterministic evaluator.
 - Trajectory, data-integrity, bounded-action, and recovery criteria use deterministic tests and trace/capability inspection.
 - T2 aggregated insights is `N/A` for the current MVP because recommendations are not implemented.

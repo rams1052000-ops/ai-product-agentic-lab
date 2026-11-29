@@ -19,7 +19,7 @@
 
 **Evaluation:**
 - O1 Theme extraction: FAIL
-- O2 Sentiment: PASS
+- O1 complete semantic analysis: sentiment component PASS
 
 **Root cause:** Not yet determined.
 

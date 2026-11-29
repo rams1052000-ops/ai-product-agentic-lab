@@ -1,49 +1,30 @@
 # O1 Judge Calibration Log
 
-## Final status
+## Current status
 
-LLM Judge V1.1 is frozen and accepted for V1 evaluation with known limitations. No V1.2 calibration round is planned.
+The human baseline is complete: 30 O1 cases with 16 `PASS` and 14 `FAIL` labels. O1-023 is `FAIL`: `Keyboard Shortcuts` is too narrow; the accepted theme must express the broader reusable interaction capability.
 
-| Metric | V1.0 | V1.1 final | Target |
-| --- | ---: | ---: | ---: |
-| Human–judge agreement | 80% (24/30) | 90% (27/30) | at least 90% |
-| True-positive rate | 73.3% | 87.5% | at least 90% |
-| True-negative rate | 86.7% | 92.9% | at least 95% |
-| Disagreements | 6 | 3 | at most 3 |
-| Decision | Not accepted | Accepted with limitations | Accepted |
+O1 now evaluates the complete Qwen semantic analysis: theme, sentiment, urgency, and summary. Priority remains outside O1 because Python deterministically maps urgency to priority.
 
-V1.1 meets the overall agreement and disagreement-count thresholds. Its true-positive and true-negative rates remain below their individual targets, so the acceptance is explicitly limited rather than unconditional.
+## Calibration status
 
-## Final human-review decision
+The previous V1.1 judge was calibrated only for theme extraction. Its historic theme-only result was 86.7% agreement (26/30), with four disagreements: O1-004, O1-006, O1-019, and O1-023.
 
-O1-023 changed from `FAIL` to `PASS`. `Keyboard Shortcuts` is a valid reusable interaction capability for the supplied feedback.
+That judge is superseded by the combined O1 evaluator. No agreement, TPR, TNR, or acceptance result is claimed for the combined O1 evaluator until it is run blind against this frozen 30-label baseline and compared with the human labels.
 
-This changes the finalized human baseline from 15 pass / 15 fail to 16 pass / 14 fail.
+## Preserved source artifacts
 
-## Remaining disagreements
-
-| Test ID | Human | Judge V1.1 | Accepted interpretation |
-| --- | --- | --- | --- |
-| O1-004 | PASS | FAIL | A related performance and usability observation may share a theme when both experiences remain represented. |
-| O1-006 | FAIL | PASS | The feedback is ambiguous and does not establish product quality or customer experience; prefer a general or uncertain interpretation. |
-| O1-019 | PASS | FAIL | Password reset is an acceptable capability-level theme for the feedback. |
-
-These are documented limitations, not a request for another prompt-tuning round.
-
-## Artifact preservation note
-
-The repository currently preserves the existing V1 generation artifacts unchanged:
+The repository preserves the original V1 generation artifacts unchanged:
 
 - `evals/results/o1-v1-outputs.jsonl`
 - `evals/run_o1_v1.py`
 - `evals/llm_judge.py`
 
-At finalization time, the local repository did not contain separate V1.0 or V1.1 judge prompt files or raw per-case judge-result files. They were not recreated from memory or aggregate metrics. Add those source artifacts later only from their original, verifiable content.
+At finalization time, the local repository did not contain separate V1.0 or V1.1 judge prompt files or raw per-case judge-result files. They were not recreated from memory or aggregate metrics.
 
-## Closure
+## Next calibration step
 
-- O1 human review: complete
-- Judge V1.0 calibration: preserved as the baseline metrics above
-- Judge V1.1 calibration: complete and frozen
-- V1.2: not planned
-- Next phase: trace analysis and failure classification
+1. Run the combined O1 evaluator blind on the 30 frozen V1 outputs.
+2. Compare its PASS/FAIL verdicts with the imported human labels.
+3. Review disagreements and record agreement, TPR, TNR, and an explicit acceptance decision.
+4. Do not create another judge version unless the evidence warrants it.

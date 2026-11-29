@@ -3,7 +3,6 @@ from unittest.mock import patch
 import pytest
 
 from evals.g1_evaluator import evaluate_g1
-from evals.o2_evaluator import evaluate_o2
 from evals.o3_evaluator import evaluate_o3
 from evals.x1_evaluator import evaluate_x1
 
@@ -13,23 +12,6 @@ JUDGE_RESULT = {
     "evidence": "The output matches the feedback.",
     "score": "PASS",
 }
-
-
-def test_o2_uses_focused_judge_contract():
-    output = {
-        "sentiment": "Negative",
-        "urgency": "High",
-        "summary": "Customer reports complete data loss.",
-    }
-    with patch("evals.o2_evaluator.run_judge", return_value=JUDGE_RESULT) as judge:
-        assert evaluate_o2("All my saved data disappeared.", output) == JUDGE_RESULT
-    assert judge.call_args.args[1] == "All my saved data disappeared."
-    assert judge.call_args.args[2] == output
-
-
-def test_o2_requires_all_fields():
-    with pytest.raises(ValueError, match="requires"):
-        evaluate_o2("Feedback", {"sentiment": "Neutral"})
 
 
 def test_g1_uses_source_feedback_as_evidence():

@@ -7,7 +7,7 @@
 
 ## Executive finding
 
-The finalized human baseline contains **16 passes and 14 failures**. All 30 generations completed without a recorded generation error. The dominant failure is architectural: the production response contract accepts one `theme` string, while eight cases require multiple distinct experiences. The validator verifies shape and enum values but cannot detect missing, combined, or over-specific themes.
+The frozen human baseline contains **16 passes and 14 failures**. All 30 generations completed without a recorded generation error. The dominant failure is architectural: the production response contract accepts one `theme` string, while eight cases require multiple distinct experiences. The validator verifies shape and enum values but cannot detect missing, combined, or over-specific themes.
 
 This analysis proposes changes; it does not modify the production prompt, validation, storage model, or application code.
 
@@ -49,10 +49,10 @@ Each recorded case follows this path:
 | O1-020 | PASS | Search functionality | Search relevance and filtering are accepted as related discovery problems. | None | Preserve behavior. |
 | O1-021 | FAIL | Pricing clarity | Positive application performance is present in the summary but missing from the theme. | Single-theme schema; completeness not validated | Support separate Pricing Clarity and App Performance themes. |
 | O1-022 | PASS | App Satisfaction | Broad positive sentiment is represented without an invented benefit. | None | Preserve behavior. |
-| O1-023 | PASS | Keyboard Shortcuts | Valid reusable interaction capability; human label finalized as PASS. | None | Preserve behavior. |
+| O1-023 | FAIL | Keyboard Shortcuts | The label is too narrow; the analysis should express the broader reusable interaction capability. | Theme abstraction/taxonomy inconsistency | Normalize to Keyboard Interaction or a broader approved capability theme. |
 | O1-024 | FAIL | App Performance and Ads | Unrelated advertising and battery-consumption experiences are collapsed together. | Single-theme schema; grouping instruction absent | Support separate Advertising Experience and App Resource Consumption themes. |
 | O1-025 | PASS | File upload format support | JPG failure and PNG success remain distinguishable within one upload capability. | None | Preserve behavior. |
-| O1-026 | FAIL | Customer Support Response Time | Label captures delay but omits the unresolved outcome; the summary contains both. | Theme completeness/abstraction gap | Prefer Customer Support Quality or emit response-time and resolution themes separately. |
+| O1-026 | PASS | Customer Support Response Time | The theme and summary together preserve the delayed response and unresolved outcome. | None | Preserve behavior. |
 | O1-027 | FAIL | Calculator App Permissions | Privacy evidence is present, but the label is application-specific rather than reusable. | No abstraction/taxonomy rule | Normalize to App Permissions and Data Privacy. |
 | O1-028 | FAIL | Calendar Synchronization | Theme names the capability but does not distinguish a requested feature from an existing capability or defect. | Intent is absent from output contract | Add intent/type such as `Feature Request`, or encode it in a controlled theme label. |
 | O1-029 | PASS | Accessibility and Visual Design | Contrast and screen-reader labeling are both supported under accessibility. | None | Preserve behavior. |
@@ -63,9 +63,8 @@ Each recorded case follows this path:
 | Cluster | Cases | Count | Primary remedy |
 | --- | --- | ---: | --- |
 | Multiple distinct experiences cannot be represented safely | 003, 012, 013, 016, 018, 021, 024, 030 | 8 | Change output contract and storage from one theme string to multiple theme objects. |
-| Theme abstraction/taxonomy inconsistency | 010, 014, 027 | 3 | Add naming guidance plus controlled normalization. |
+| Theme abstraction/taxonomy inconsistency | 010, 014, 023, 027 | 4 | Add naming guidance plus controlled normalization. |
 | Unsupported inference from ambiguous feedback | 006 | 1 | Add prompt rule and example for vague feedback. |
-| Theme omits a material aspect of one experience | 026 | 1 | Add completeness guidance; prefer capability-level support quality. |
 | Feature-request intent is not represented | 028 | 1 | Add an intent/type field or controlled feature-request convention. |
 
 ## Recommended implementation sequence

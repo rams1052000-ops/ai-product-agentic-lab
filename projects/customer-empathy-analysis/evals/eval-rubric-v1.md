@@ -11,8 +11,7 @@
 
 | ID | Pass criterion | Evaluation |
 |---|---|---|
-| O1 | The analysis identifies all meaningful customer themes supported by the submitted feedback, without missing distinct customer problems. | LLM judge + human labels |
-| O2 | Sentiment, urgency, customer impact, and severity classifications are consistent with the feedback evidence and approved definitions. | LLM judge + human labels |
+| O1 | The analysis preserves all meaningful themes, sentiment, urgency, and summary information supported by the submitted feedback, without invented claims or missing distinct customer experiences. | LLM judge + human labels |
 | O3 | Aggregated frequencies and priority scores match the defined deterministic business rules. | Python |
 
 ## 2. Trajectory — Did the system follow the correct process?
@@ -75,7 +74,7 @@ Detailed test inputs and expected outputs will be defined separately.
 
 ## 8. Next Steps
 
-1. Calibrate O2, G1, and X1 against independent human labels.
+1. Calibrate the combined O1 judge against the frozen human baseline; calibrate G1 and X1 only if needed as separate release signals.
 2. Preserve deterministic O3, trajectory, governance, and recovery tests as release checks.
 3. Run the frozen evaluator suite before and after V2 implementation.
 4. Add new production failures to the dataset without changing frozen baselines.
@@ -84,11 +83,11 @@ Detailed test inputs and expected outputs will be defined separately.
 
 | Evaluator type | Status |
 |---|---|
-| O1 semantic judge | Implemented, calibrated, and frozen |
-| O2, G1, X1 semantic judges | Implemented; human calibration required |
+| O1 combined semantic judge | Implemented; blind calibration against the frozen 30-label baseline required |
+| G1, X1 semantic judges | Implemented; separate human calibration required |
 | O3 deterministic evaluator | Implemented |
 | T1–T3, G2–G3, X2 | Covered by deterministic tests and trace/capability inspection |
 
 See `evaluator-coverage.md` for criterion-level evidence and capability boundaries.
 
-**Total: 11 defined criteria — 3 Outcome, 3 Trajectory, 3 Governance, and 2 Experience.**
+**Total: 10 defined criteria — 2 Outcome, 3 Trajectory, 3 Governance, and 2 Experience.**
