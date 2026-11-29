@@ -14,10 +14,10 @@ O1 judge calibration is closed. LLM Judge V1.1 is frozen at 90% human–judge ag
 - [x] Judge alignment measured: 90% agreement, 87.5% TPR, 92.9% TNR
 - [x] V1.1 accepted with limitations and frozen
 - [x] Remaining disagreements documented: O1-004, O1-006, O1-019
+- [x] Complete trace analysis and failure classification for all 30 O1 cases
 
 ## Next
 
-- [ ] Perform trace analysis and failure classification
 - [ ] Perform trajectory evaluation
 - [ ] Perform governance evaluation
 - [ ] Perform experience evaluation
