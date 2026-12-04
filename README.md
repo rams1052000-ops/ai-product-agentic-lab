@@ -1,8 +1,6 @@
 # AI Product & Agentic AI Lab
 
-Hands-on AI product experiments showing how I move from customer problem and
-product requirements to working prototypes, evaluation evidence, governance,
-and iteration decisions.
+AI Product Management Lab — working LLM applications, reusable AI evaluation frameworks, golden datasets, LLM-as-a-judge, governance patterns and agentic AI product design.
 
 ## Portfolio focus
 
